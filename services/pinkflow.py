@@ -1,5 +1,5 @@
 """
-PinkSync Service - Deployment service for MBTQ Universe
+Pinkflow Service - Deployment service for MBTQ.dev
 """
 
 from datetime import datetime
@@ -13,17 +13,17 @@ from models import DeploymentLog
 logger = logging.getLogger(__name__)
 
 
-class PinkSyncService:
+class PinkflowService:
     """
-    PinkSync deployment service
-    Handles API deployment to mbtq.dev
+    Pinkflow deployment service
+    Handles API deployment to vr4deaf.org
     """
     
     def __init__(self):
         self.deployments: Dict[str, Dict] = {}  # In-memory deployment storage
     
     async def health_check(self) -> str:
-        """Check if PinkSync service is healthy"""
+        """Check if pinkflow service is healthy"""
         return "healthy"
     
     async def deploy(
@@ -34,7 +34,7 @@ class PinkSyncService:
         user: str = "unknown"
     ) -> Dict:
         """
-        Deploy API to mbtq.dev
+        Deploy API to vr4deaf.org
         This simulates a real deployment process
         In production, this would integrate with Vercel/GitHub Actions
         """
@@ -45,7 +45,7 @@ class PinkSyncService:
             logs = []
             
             # Simulate deployment process
-            logs.append(self._create_log("🚀 PinkSync: Initiating deployment...", "info"))
+            logs.append(self._create_log("🚀 Pinkflow: Initiating deployment...", "info"))
             await asyncio.sleep(0.5)
             
             logs.append(self._create_log("📦 Creating API endpoint files...", "info"))
@@ -97,7 +97,7 @@ class PinkSyncService:
             
             self.deployments[deployment_id] = deployment_info
             
-            logger.info(f"⚡ PinkSync: Deployed {api_name} for user {user}")
+            logger.info(f"⚡ pinkflow: Deployed {api_name} for user {user}")
             
             return {
                 "deployment_id": deployment_id,
@@ -107,7 +107,7 @@ class PinkSyncService:
             }
             
         except Exception as e:
-            logger.error(f"PinkSync deployment error: {str(e)}")
+            logger.error(f"Pinkflow deployment error: {str(e)}")
             logs.append(self._create_log(f"❌ Deployment failed: {str(e)}", "error"))
             raise
     
@@ -164,6 +164,6 @@ class PinkSyncService:
         """
         if deployment_id in self.deployments:
             del self.deployments[deployment_id]
-            logger.info(f"⚡ PinkSync: Deleted deployment {deployment_id}")
+            logger.info(f"⚡ pinkflow: Deleted deployment {deployment_id}")
             return True
         return False
