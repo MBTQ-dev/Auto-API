@@ -5,6 +5,7 @@ DeafAUTH Service - Authentication service for MBTQ Universe
 from datetime import datetime, timedelta
 from typing import Optional, Dict
 import secrets
+import hashlib
 import logging
 
 logger = logging.getLogger(__name__)
@@ -31,6 +32,19 @@ class DeafAuthService:
         In production, this should validate against a user database
         """
         try:
+            if not password or len(password) < 8:
+                return {"success": False, "error": "Password must be at least 8 characters"}
+
+            existing = self.users.get(username)
+            if existing:
+                expected = existing["password_hash"]
+                candidate = hashlib.sha256(
+                    (existing["password_salt"] + password).encode()
+                ).hexdigest()
+                if not secrets.compare_digest(candidate, expected):
+                    logger.warning("DeafAUTH: Invalid password for user %s", username)
+                    return {"success": False, "error": "Authentication failed"}
+
             # Generate secure token
             token = secrets.token_urlsafe(32)
             expires_at = datetime.utcnow() + timedelta(hours=24)
@@ -44,10 +58,15 @@ class DeafAuthService:
             
             # Store or update user
             if username not in self.users:
+                password_salt = secrets.token_hex(16)
                 self.users[username] = {
                     "username": username,
                     "created_at": datetime.utcnow().isoformat(),
-                    "last_login": datetime.utcnow().isoformat()
+                    "last_login": datetime.utcnow().isoformat(),
+                    "password_salt": password_salt,
+                    "password_hash": hashlib.sha256(
+                        (password_salt + password).encode()
+                    ).hexdigest(),
                 }
             else:
                 self.users[username]["last_login"] = datetime.utcnow().isoformat()
@@ -94,7 +113,8 @@ class DeafAuthService:
             return {
                 "username": username,
                 "token": token,
-                **user
+                "created_at": user["created_at"],
+                "last_login": user["last_login"]
             }
             
         except Exception as e:
@@ -119,4 +139,11 @@ class DeafAuthService:
         """
         Get user information
         """
-        return self.users.get(username)
+        user = self.users.get(username)
+        if not user:
+            return None
+        return {
+            "username": user["username"],
+            "created_at": user["created_at"],
+            "last_login": user["last_login"]
+        }

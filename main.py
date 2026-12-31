@@ -22,13 +22,16 @@ from models import (
     DeploymentResponse,
     AuthRequest,
     AuthResponse,
-    FibonroseLog
+    FibonroseLog,
+    ConsentGrantRequest,
+    ConsentGrantResponse
 )
 from services.deafauth import DeafAuthService
 from services.fibonrose import FibonroseService
 from services.pinksync import PinkSyncService
 from services.code_generator import CodeGeneratorService
 from services.curated_apis import CuratedAPIsService
+from services.sovereignty import SovereigntyService
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
