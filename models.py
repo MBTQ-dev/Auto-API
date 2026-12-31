@@ -30,7 +30,7 @@ class APIFilter(BaseModel):
 class AuthRequest(BaseModel):
     """Model for authentication request"""
     username: str = Field(..., min_length=1, max_length=100)
-    password: Optional[str] = None
+    password: str = Field(..., min_length=8, max_length=256)
     
     @field_validator('username')
     @classmethod
@@ -117,6 +117,26 @@ class FibonroseReputation(BaseModel):
     level: str
     total_actions: int
     last_activity: str
+
+
+class ConsentGrantRequest(BaseModel):
+    """User-authorized scope for a partner or service."""
+    partner_id: str = Field(..., min_length=1, max_length=100)
+    scopes: List[str] = Field(..., min_length=1)
+    purpose: str = Field(..., min_length=1, max_length=500)
+    expires_at: Optional[datetime] = None
+
+
+class ConsentGrantResponse(BaseModel):
+    """Persisted consent grant returned to the owner."""
+    grant_id: str
+    username: str
+    partner_id: str
+    scopes: List[str]
+    purpose: str
+    granted_at: str
+    expires_at: Optional[str] = None
+    revoked_at: Optional[str] = None
 
 
 class HealthCheck(BaseModel):

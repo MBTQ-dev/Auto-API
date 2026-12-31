@@ -29,7 +29,7 @@ async def test_api():
         print("\nTesting authentication...")
         response = await client.post(
             f"{base_url}/api/auth/login",
-            json={"username": "test_developer"}
+            json={"username": "test_developer", "password": "test-password-123"}
         )
         auth_data = response.json()
         print(f"✓ Auth: {auth_data['message']}")
